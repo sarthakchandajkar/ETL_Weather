@@ -1,45 +1,78 @@
-Overview
-========
+# ETL Weather Project
 
-Welcome to Astronomer! This project was generated after you ran 'astro dev init' using the Astronomer CLI. This readme describes the contents of the project, as well as how to run Apache Airflow on your local machine.
+## Overview
 
-Project Contents
-================
+This project is an ETL (Extract, Transform, Load) pipeline built using Apache Airflow, designed to automate the collection and processing of weather data. The project leverages Docker for containerized local development and includes a Postgres database for storing metadata and results.
 
-Your Astro project contains the following files and folders:
+## Project Structure
 
-- dags: This folder contains the Python files for your Airflow DAGs. By default, this directory includes one example DAG:
-    - `example_astronauts`: This DAG shows a simple ETL pipeline example that queries the list of astronauts currently in space from the Open Notify API and prints a statement for each astronaut. The DAG uses the TaskFlow API to define tasks in Python, and dynamic task mapping to dynamically print a statement for each astronaut. For more on how this DAG works, see our [Getting started tutorial](https://www.astronomer.io/docs/learn/get-started-with-airflow).
-- Dockerfile: This file contains a versioned Astro Runtime Docker image that provides a differentiated Airflow experience. If you want to execute other commands or overrides at runtime, specify them here.
-- include: This folder contains any additional files that you want to include as part of your project. It is empty by default.
-- packages.txt: Install OS-level packages needed for your project by adding them to this file. It is empty by default.
-- requirements.txt: Install Python packages needed for your project by adding them to this file. It is empty by default.
-- plugins: Add custom or community plugins for your project to this file. It is empty by default.
-- airflow_settings.yaml: Use this local-only file to specify Airflow Connections, Variables, and Pools instead of entering them in the Airflow UI as you develop DAGs in this project.
+- **dags/**: Contains Airflow DAGs (Directed Acyclic Graphs) that define ETL workflows. Includes example and custom pipelines for weather data.
+- **Dockerfile**: Defines the custom Airflow image used for local development.
+- **docker-compose.yml**: Orchestrates the Airflow and Postgres services for local development.
+- **include/**: Placeholder for additional files required by your project.
+- **packages.txt**: List of OS-level packages to be installed in the Airflow container.
+- **requirements.txt**: Python dependencies for your Airflow project.
+- **plugins/**: Custom or third-party Airflow plugins.
+- **airflow_settings.yaml**: Local-only file to pre-configure Airflow Connections, Variables, and Pools.
 
-Deploy Your Project Locally
-===========================
+## How It Works
 
-Start Airflow on your local machine by running 'astro dev start'.
+1. **Extract**: Airflow DAGs fetch weather data from external APIs or data sources.
+2. **Transform**: Data is cleaned and transformed using Python tasks within the DAGs.
+3. **Load**: Processed data is loaded into the Postgres database for further analysis or reporting.
 
-This command will spin up five Docker containers on your machine, each for a different Airflow component:
+## Getting Started
 
-- Postgres: Airflow's Metadata Database
-- Scheduler: The Airflow component responsible for monitoring and triggering tasks
-- DAG Processor: The Airflow component responsible for parsing DAGs
-- API Server: The Airflow component responsible for serving the Airflow UI and API
-- Triggerer: The Airflow component responsible for triggering deferred tasks
+### Prerequisites
 
-When all five containers are ready the command will open the browser to the Airflow UI at http://localhost:8080/. You should also be able to access your Postgres Database at 'localhost:5432/postgres' with username 'postgres' and password 'postgres'.
+- [Docker](https://www.docker.com/products/docker-desktop)
+- [Astronomer CLI](https://docs.astronomer.io/astro/cli/install-cli)
+- [DBeaver](https://dbeaver.io/)
 
-Note: If you already have either of the above ports allocated, you can either [stop your existing Docker containers or change the port](https://www.astronomer.io/docs/astro/cli/troubleshoot-locally#ports-are-not-available-for-my-local-airflow-webserver).
+### Local Development
 
-Deploy Your Project to Astronomer
-=================================
+1. **Initialize the project** (if not already done):
+   ```sh
+   astro dev init
+   ```
 
-If you have an Astronomer account, pushing code to a Deployment on Astronomer is simple. For deploying instructions, refer to Astronomer documentation: https://www.astronomer.io/docs/astro/deploy-code/
+2. **Start Airflow and Postgres locally:**
+   ```sh
+   astro dev start
+   ```
 
-Contact
-=======
+   This will spin up the following containers:
+   - Airflow Scheduler
+   - Airflow Webserver/API
+   - Airflow DAG Processor
+   - Airflow Triggerer
+   - Postgres Database
 
-The Astronomer CLI is maintained with love by the Astronomer team. To report a bug or suggest a change, reach out to our support.
+3. **Access the Airflow UI:**
+   - Open [http://localhost:8080/](http://localhost:8080/) in your browser.
+   - Default credentials: `admin` / `admin` (unless otherwise configured).
+
+4. **Access the Postgres Database:**
+   - Configure the credentials to connect to your Poostgres database (host,port,username,password)
+
+   > **Note:** If port 5432 is in use, update the port mapping in `docker-compose.yml` and your connection settings.
+
+## Customization
+
+- Add new DAGs to the `dags/` folder.
+- Add Python dependencies to `requirements.txt`.
+- Add OS packages to `packages.txt`.
+- Use `airflow_settings.yaml` to pre-configure connections and variables.
+
+## Troubleshooting
+
+- **Port conflicts:** If you see errors about ports not being available, stop any services using those ports or change the port mappings in `docker-compose.yml`.
+- **Docker image issues:** Make sure you are logged in to Docker Hub if you encounter image pull errors.
+
+## Deployment
+
+To deploy your project to Astronomer Cloud or another Airflow environment, follow the official [Astronomer deployment documentation](https://www.astronomer.io/docs/astro/deploy-code/).
+
+## Contact
+
+For questions or support, refer to the Astronomer documentation or reach out
